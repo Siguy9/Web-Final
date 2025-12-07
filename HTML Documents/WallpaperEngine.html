@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Background Demo</title>
+    
+    <script src="Rain.js" defer></script>
+	<link rel="stylesheet" href="CeeSS.css">
+    <script src="Weather.js" defer></script>
+    <!-----------------------------------------------------Media Code/Media Box Code------------------------------------------------------------------->
+<style>
+body { margin:0; padding:0; }
+html, body { width:100%; height:100%; overflow:hidden; }
+
+.MediaBox { position:fixed !important; bottom:2vh !important; right:2vw !important; left:auto !important; transform:none !important; width:22vw; height:9vh; max-width:420px; min-width:260px; background:rgba(255,255,255,0.25); backdrop-filter:blur(7px); border-radius:30px; display:flex; align-items:center; padding:2vh; z-index:20; border-radius: 25px; border: 2px solid rgba(255, 255, 255, 0.5); }
+#albumCoverArt { height:100%; aspect-ratio:1/1; border-radius:20px; margin-right:2vw; object-fit:cover; }
+#trackTitle { font-size:3vh; font-family:serif; color:white !important; margin-bottom:1vh; font-weight:bold; text-shadow: 1px 1px 0 black; }
+#artist { font-size:2vh; font-family:serif; color:white !important; text-shadow: 1px 1px 0 black; }
+.textBox { display:flex; flex-direction:column; justify-content:center; }
+
+
+</style>
+</head>
+<body>
+<div class="MediaBox">
+    <img id="albumCoverArt">
+    <div class="textBox">
+        <div id="trackTitle" class="text"></div>
+        <div id="artist" class="text"></div>
+    </div>
+</div>
+<!------------------------------------------------------------------------------------------------------------------------------------------->
+
+
+
+    <!-----------------------------------------------------Background Code------------------------------------------------------------------->
+<div id="background-container" style="position: fixed; width:100vw; height:100vh; top:0; left:0;">
+    <img id="background-image" src="20220101_183334 (1).jpg" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-2;">
+<canvas id="LEDCanvas" width="1920" height="1080" style="display:none;"></canvas>
+
+<!------------------------------------------------------------------------------------------------------------------------------------------->
+
+<!-----------------------------------------------------------Clock Code---------------------------------------------------------------------->
+
+<div id="clock-container">
+    <div class="clock-left">
+        <div id="clock">00:00</div>
+        <div id="date">—</div>
+    </div>
+    <div class="clock-right">
+        <div id="temp">--°F</div>
+        <img id="weather-icon" src="" alt="Icon">
+    </div>
+    <img 
+    id="settingsGear"
+    class="settingsGear"
+    src="Settings Gear.png"
+    alt="settings"
+    >
+</div>
+<!------------------------------------------------------------------------------------------------------------------------------------------->
+
+    <!-----------------------------------------------------Weather Code---------------------------------------------------------------------->
+    <!---
+    <video id="Snow-Video" autoplay muted loop playsinline
+           style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:-1;">
+        <source src="Snow.webm" type="video/webm">
+    </video>
+ -->   
+<!---
+    <video id="Lightning-Video" autoplay muted loop playsinline
+           style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:-1;">
+        <source src="Lightning2.webm" type="video/webm">
+    </video>
+-->
+
+<video id="Rain-Video" autoplay muted loop playsinline
+           style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:-1;">
+        <source src="Rain.webm" type="video/webm">
+    </video>
+    <canvas id="rain"></canvas>
+</div>
+
+<div class="weather-box">
+    <div id="conditions" class="conditions-text"></div>
+    <div id="forecast" class="forecast"></div>
+</div>
+
+</div>
+
+        </div> 
+
+    <!---------------------------------------------------------------------------------------------------------------------------------------->
+    <!-- Background Settings Modal -->
+<div id="bgModalOverlay" class="bg-modal-overlay hidden"></div>
+
+<div id="bgModal" class="bg-modal hidden">
+  <div class="bg-modal-header">
+    <h2>Background Settings</h2>
+    <button id="bgModalClose" class="bg-modal-close">&times;</button>
+  </div>
+
+  <div class="bg-modal-body">
+    <!-- Add images section -->
+    <section class="bg-section">
+      <h3>Add your own images</h3>
+      <p class="bg-section-text">
+        Choose image files to add them to your background gallery.
+      </p>
+      <input
+        id="bgFileInput"
+        type="file"
+        accept="image/*"
+        multiple
+      />
+    </section>
+
+    <section class="bg-section">
+  <h3>Add image by URL</h3>
+  <p class="bg-section-text">
+    Paste a direct image link (e.g. ending in .jpg, .png) and click Add.
+  </p>
+  <div class="bg-url-row">
+    <input
+      id="bgUrlInput"
+      type="url"
+      placeholder="https://example.com/background.jpg"
+    />
+    <button
+      id="bgUrlAddBtn"
+      type="button"
+      class="bg-primary-btn"
+    >
+      Add
+    </button>
+  </div>
+</section>
+
+    <!-- Gallery -->
+    <section class="bg-section">
+      <h3>Choose a background</h3>
+      <div id="bgGallery" class="bg-gallery-grid">
+        <!-- Thumbnails get injected here by JS -->
+      </div>
+    </section>
+
+<div class="bg-modal-footer">
+  <button id="bgSaveCloseBtn" class="bg-primary-btn">
+    Save &amp; Close
+  </button>
+  <button id="bgCancelBtn" class="bg-secondary-btn">
+    Cancel
+  </button>
+</div>
+
+  </div>
+</div>
+
+</div>
+    <!-----------------------------------------------------Media Code.2------------------------------------------------------------------->
+<script>
+		let albumCoverArt = null;
+		let trackTitle = null;
+		let artist = null;
+
+		function wallpaperMediaPropertiesListener(event) {
+			
+			trackTitle.textContent = event.title;
+			artist.textContent = event.artist;
+		}
+
+		function wallpaperMediaThumbnailListener(event) {
+			
+			albumCoverArt.src = event.thumbnail;
+			document.body.style['background-color'] = event.primaryColor;
+			trackTitle.style.color = event.textColor;
+			artist.style.color = event.textColor;
+		}
+
+		
+		albumCoverArt = document.getElementById('albumCoverArt');
+		trackTitle = document.getElementById('trackTitle');
+		artist = document.getElementById('artist');
+
+		
+		window.wallpaperRegisterMediaPropertiesListener(wallpaperMediaPropertiesListener);
+
+		
+		window.wallpaperRegisterMediaThumbnailListener(wallpaperMediaThumbnailListener);
+
+        
+
+		</script>
+
+
+        <script src="CupO.js" defer></script>
+	</body>
+
+<!---------------------------------------------------------------------------------------------------------------------------------------->
+
+
+
+</html>
